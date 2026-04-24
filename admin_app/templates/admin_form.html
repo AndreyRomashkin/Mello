@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в админку</title>
+</head>
+<body>
+  <form id="AdminForm">
+    <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}" id="csrf_token">
+    <input type="text" name="username" id="username" placeholder="Логин">
+    <input type="password" name="password" id="password" placeholder="Пароль">
+    <button type="submit">Войти</button>
+  </form>
+
+  <div id="result"></div>
+  <div id="error" style="color: red;"></div>
+
+<script>
+document.getElementById('AdminForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const csrf_token = document.getElementById('csrf_token').value;
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    // Один правильный fetch запрос
+    const response = await fetch('/api/admin_login', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            csrf_token: csrf_token,
+            username: username,
+            password: password
+        })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+        // Перенаправляем на нужную страницу
+        window.location.href = data.redirect_url;
+    } else {
+        // Показываем ошибку
+        document.getElementById('error').innerText = data.message;
+        document.getElementById('result').innerHTML = '';
+    }
+});
+</script>
+</body>
+</html>

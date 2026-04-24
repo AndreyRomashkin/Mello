@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tega — продажа и аренда квартир</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        body {
+            background: #f5f7fb;
+            color: #1e2a41;
+            line-height: 1.5;
+        }
+        .header {
+            background: linear-gradient(145deg, #0b1c2f 0%, #1a2f44 100%);
+            color: white;
+            padding: 2rem 1.5rem 2.2rem;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+        }
+        .header h1 {
+            font-weight: 600;
+            font-size: 2.4rem;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.3rem;
+        }
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        .auth-button {
+            position: absolute;
+            top: 1.5rem;
+            right: 2rem;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(4px);
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,255,0.25);
+            transition: 0.2s;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .auth-button:hover {
+            background: white;
+            color: #0b1c2f;
+            border-color: white;
+        }
+        .user-menu {
+            position: absolute;
+            top: 5rem;
+            right: 2rem;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            min-width: 220px;
+            overflow: hidden;
+            z-index: 100;
+            display: none;
+        }
+        .user-menu.show {
+            display: block;
+            animation: fadeInMenu 0.2s ease;
+        }
+        @keyframes fadeInMenu {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .user-menu .user-info {
+            padding: 1rem;
+            background: #f8f9fc;
+            border-bottom: 1px solid #e9ecf2;
+        }
+        .user-menu .user-name {
+            font-weight: 600;
+            color: #1e2a41;
+            margin-bottom: 4px;
+        }
+        .user-menu .user-email {
+            font-size: 0.75rem;
+            color: #7a8aa3;
+        }
+        .user-menu .menu-item {
+            padding: 0.75rem 1rem;
+            color: #1e2a41;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.15s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        .user-menu .menu-item:hover {
+            background: #f0f4fa;
+        }
+        .user-menu .logout-item {
+            color: #dc3545;
+            border-top: 1px solid #e9ecf2;
+        }
+        .user-menu .logout-item:hover {
+            background: #fee;
+        }
+        .auth-modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-modal {
+            background: white;
+            border-radius: 28px;
+            max-width: 450px;
+            width: 90%;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .auth-modal h2 {
+            margin-bottom: 0.5rem;
+            color: #1e2a41;
+            font-size: 1.8rem;
+        }
+        .auth-modal .sub {
+            color: #6c7e97;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .auth-modal input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+        }
+        .auth-modal input:focus {
+            outline: none;
+            border-color: #c79a5e;
+        }
+        .auth-modal button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #1a2f44 0%, #0b1c2f 100%);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+        .auth-modal button:hover {
+            transform: translateY(-1px);
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecf2;
+        }
+        .auth-tab {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            color: #6c7e97;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .auth-tab.active {
+            color: #1a2f44;
+            border-bottom-color: #c79a5e;
+        }
+        .auth-form {
+            display: none;
+        }
+        .auth-form.active-form {
+            display: block;
+        }
+        .error-msg {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .success-msg {
+            color: #28a745;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .close-auth {
+            margin-top: 1rem;
+            background: transparent !important;
+            color: #6c7e97 !important;
+            border: 1.5px solid #d0d8e4 !important;
+        }
+        .close-auth:hover {
+            background: #f5f5f5 !important;
+            transform: none !important;
+        }
+        .navbar {
+            background: white;
+            padding: 0.9rem 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border-bottom: 1px solid #e9ecf2;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(8px);
+            background: rgba(255,255,255,0.9);
+        }
+        .navbar ul {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .navbar a {
+            text-decoration: none;
+            color: #1e2a41;
+            font-weight: 550;
+            padding: 0.5rem 0.2rem;
+            font-size: 1.1rem;
+            border-bottom: 2px solid transparent;
+            transition: 0.15s;
+        }
+        .navbar a:hover {
+            border-bottom-color: #c79a5e;
+            color: #0f1e2e;
+        }
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 1rem;
+        }
+        .section {
+            margin-bottom: 3.5rem;
+            scroll-margin-top: 80px;
+        }
+        .section-title {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin-bottom: 1.8rem;
+            border-left: 6px solid #c79a5e;
+            padding-left: 1.4rem;
+            color: #132433;
+        }
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+        }
+        .portfolio-item {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 12px 28px -8px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.25s;
+            cursor: pointer;
+            border: 1px solid #edeff2;
+        }
+        .portfolio-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 24px 36px -10px rgba(26, 47, 68, 0.15);
+            border-color: #d4dae3;
+        }
+        .portfolio-item img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            background: #d9e0e8;
+        }
+        .portfolio-info {
+            padding: 1.3rem 1rem 1.4rem;
+        }
+        .portfolio-info h5 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: #1e3a5f;
+            margin-bottom: 0.5rem;
+        }
+        .portfolio-info p {
+            color: #4e627c;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .footer {
+            background: #0f212f;
+            color: #ccdbe9;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+        .social-links {
+            margin-bottom: 1.5rem;
+        }
+        .social-links a {
+            color: #e3e9f2;
+            margin: 0 0.9rem;
+            font-size: 1.8rem;
+            transition: 0.15s;
+        }
+        .social-links a:hover {
+            color: #c79a5e;
+            transform: scale(1.1);
+            display: inline-block;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(8, 20, 33, 0.7);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s ease;
+            padding: 1rem;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-card {
+            background: white;
+            max-width: 480px;
+            width: 100%;
+            border-radius: 32px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+            transform: scale(0.95);
+            transition: transform 0.25s;
+        }
+        .active .modal-card {
+            transform: scale(1);
+        }
+        .modal-header {
+            background: #132433;
+            color: white;
+            padding: 1.6rem 1.8rem 1.2rem;
+        }
+        .modal-header h3 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        .modal-address {
+            font-size: 1rem;
+            opacity: 0.85;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .modal-body {
+            padding: 1.8rem 1.8rem 2rem;
+        }
+        .modal-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.7rem 0;
+            border-bottom: 1px dashed #d7dee8;
+        }
+        .detail-label {
+            color: #5a6f84;
+        }
+        .detail-value {
+            font-weight: 700;
+            color: #1a2f44;
+        }
+        .seller-title {
+            margin: 1.5rem 0 1rem;
+            font-weight: 600;
+            color: #0f1e2e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .contact-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #f0f4fa;
+            padding: 0.9rem 0.5rem;
+            border-radius: 60px;
+            text-decoration: none;
+            color: #1e2a41;
+            font-weight: 550;
+            transition: 0.15s;
+        }
+        .contact-btn i {
+            font-size: 1.3rem;
+        }
+        .telegram:hover { background: #26A5E4; color: white; }
+        .whatsapp:hover { background: #25D366; color: white; }
+        .call:hover { background: #c79a5e; color: white; }
+        .email:hover { background: #5f7d9c; color: white; }
+        .modal-close {
+            width: 100%;
+            margin-top: 1.8rem;
+            background: transparent;
+            border: 1.5px solid #bdc7d4;
+            padding: 0.9rem;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .navbar ul { gap: 1rem; }
+            .contact-grid { grid-template-columns: 1fr; }
+            .auth-button { top: 1rem; right: 1rem; padding: 0.4rem 1rem; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="header">
+    <form id="CsrfTokenForm" style="display: none;">
+        <input type="hidden" name="csrf_token" id="CsrfToken" value="{{CSRF_TOKEN}}">
+    </form>
+    <div id="authButtonContainer"></div>
+    <h1>Офис продаж Tega</h1>
+    <p>Квартиры по выгодным ценам в Москве</p>
+</header>
+
+<nav class="navbar">
+    <ul>
+        <li><a href="#portfolio1">Купить</a></li>
+        <li><a href="#portfolio2">Снять</a></li>
+        <li><a href="#portfolio4">Загородная недвижимость</a></li>
+    </ul>
+</nav>
+
+<main class="container">
+    <section id="portfolio1" class="section">
+        <h2 class="section-title">Купите квартиры</h2>
+        <div class="portfolio-grid" id="buyGrid"></div>
+    </section>
+
+    <section id="portfolio2" class="section">
+        <h2 class="section-title">Снимайте квартиры</h2>
+        <div class="portfolio-grid" id="rentGrid"></div>
+    </section>
+
+    <section id="portfolio4" class="section">
+        <h2 class="section-title">Загородная недвижимость</h2>
+        <div class="portfolio-grid" id="suburbanGrid"></div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="social-links">
+        <a href="#"><i class="fab fa-vk"></i></a>
+        <a href="#"><i class="fab fa-telegram"></i></a>
+        <a href="#"><i class="fab fa-github"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+    </div>
+    <p>© 2026 Офис продаж Tega. Все права защищены.</p>
+    <p style="font-size: 0.9rem; opacity:0.7;">Кликните на квартиру для связи</p>
+</footer>
+
+<div class="modal-overlay" id="apartmentModal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalPrice"></h3>
+            <div class="modal-address"><i class="fas fa-map-pin"></i> <span id="modalAddressText"></span></div>
+        </div>
+        <div class="modal-body">
+            <div class="modal-detail"><span class="detail-label">Тип</span><span class="detail-value" id="modalRooms"></span></div>
+            <div class="modal-detail"><span class="detail-label">Площадь</span><span class="detail-value" id="modalArea"></span></div>
+            <div class="modal-detail"><span class="detail-label">Этаж</span><span class="detail-value" id="modalFloor"></span></div>
+            <div class="seller-title"><i class="fas fa-headset"></i> Связаться с продавцом</div>
+            <div class="contact-grid">
+                <a href="#" class="contact-btn telegram" id="telegramLink"><i class="fab fa-telegram-plane"></i> Telegram</a>
+                <a href="#" class="contact-btn whatsapp" id="whatsappLink"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                <a href="#" class="contact-btn call" id="callLink"><i class="fas fa-phone-alt"></i> Позвонить</a>
+                <a href="#" class="contact-btn email" id="emailLink"><i class="far fa-envelope"></i> Написать</a>
+            </div>
+            <button class="modal-close" id="closeModalBtn">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+
+        // ========== localStorage функции ==========
+        const STORAGE_CURRENT_USER = 'tega_current_user';
+
+        function getCurrentUser() {
+            const user = localStorage.getItem(STORAGE_CURRENT_USER);
+            return user ? JSON.parse(user) : null;
+        }
+
+        function setCurrentUser(user) {
+            if (user) {
+                localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(user));
+            } else {
+                localStorage.removeItem(STORAGE_CURRENT_USER);
+            }
+        }
+
+        let authModal = null;
+
+        function showAuthModal() {
+            if (authModal) return;
+
+            const modalHtml = `
+                <div id="authModal" class="auth-modal-overlay">
+                    <div class="auth-modal">
+                        <div class="auth-tabs">
+                            <div class="auth-tab active" data-tab="login">Вход</div>
+                            <div class="auth-tab" data-tab="register">Регистрация</div>
+                            <div class="auth-tab" data-tab="forgot">Восстановление</div>
+                        </div>
+
+                        <div id="loginForm" class="auth-form active-form">
+                            <h2>🔐 Вход</h2>
+                            <div class="sub">Войдите в свой аккаунт</div>
+                            <input type="text" id="loginEmail" placeholder="Email или имя пользователя">
+                            <input type="password" id="loginPassword" placeholder="Пароль">
+                            <div id="loginError" class="error-msg"></div>
+                            <button id="doLogin">Войти</button>
+                        </div>
+
+                        <div id="registerForm" class="auth-form">
+                            <h2>📝 Регистрация</h2>
+                            <div class="sub">Создайте новый аккаунт</div>
+                            <input type="text" id="regUsername" placeholder="Имя пользователя">
+                            <input type="password" id="regPassword" placeholder="Пароль (мин. 6 символов)">
+                            <input type="password" id="regConfirmPassword" placeholder="Подтвердите пароль">
+                            <div id="regError" class="error-msg"></div>
+                            <div id="regSuccess" class="success-msg"></div>
+                            <button id="doRegister">Зарегистрироваться</button>
+                        </div>
+
+                        <div id="forgotForm" class="auth-form">
+                            <h2>🔄 Восстановление</h2>
+                            <div class="sub">Введите email для сброса пароля</div>
+                            <input type="email" id="forgotEmail" placeholder="Ваш email">
+                            <div id="forgotError" class="error-msg"></div>
+                            <div id="forgotSuccess" class="success-msg"></div>
+                            <button id="doForgot">Отправить код</button>
+                        </div>
+
+                        <button class="close-auth" id="closeAuthModal">Закрыть</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            authModal = document.getElementById('authModal');
+
+            const tabs = document.querySelectorAll('.auth-tab');
+            const forms = {
+                login: document.getElementById('loginForm'),
+                register: document.getElementById('registerForm'),
+                forgot: document.getElementById('forgotForm')
+            };
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    Object.values(forms).forEach(f => f.classList.remove('active-form'));
+                    forms[tabName].classList.add('active-form');
+                    document.querySelectorAll('.error-msg, .success-msg').forEach(el => {
+                        el.style.display = 'none';
+                        el.textContent = '';
+                    });
+                });
+            });
+
+            document.getElementById('doLogin').addEventListener('click', async () => {
+                const loginInput = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const errorDiv = document.getElementById('loginError');
+                const csrfToken = document.getElementById('CsrfToken').value;
+
+                errorDiv.style.display = 'none';
+                errorDiv.textContent = '';
+
+                if (!loginInput || !password) {
+                    errorDiv.textContent = '❌ Заполните все поля';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            csrf_token: csrfToken,
+                            username: loginInput,
+                            password: password
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 1500);
+
+                    } else {
+                        errorDiv.textContent = result.error || '❌ Ошибка входа';
+                        errorDiv.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                    errorDiv.textContent = '❌ Ошибка соединения с сервером';
+                    errorDiv.style.display = 'block';
+                }
+            });
+
+            document.getElementById('doRegister').addEventListener('click', async () => {
+                const username = document.getElementById('regUsername').value.trim();
+                const password = document.getElementById('regPassword').value;
+                const confirm = document.getElementById('regConfirmPassword').value;
+                const errorDiv = document.getElementById('regError');
+                const successDiv = document.getElementById('regSuccess');
+                const csrfToken = document.getElementById('CsrfToken').value;
+
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+
+                if (password.length < 6) {
+                    errorDiv.textContent = '❌ Пароль должен быть не менее 6 символов';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                if (password !== confirm) {
+                    errorDiv.textContent = '❌ Пароли не совпадают';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/api/register', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            csrf_token: csrfToken,
+                            username: username,
+                            password: password
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        successDiv.textContent = '✅ Регистрация успешна! Теперь войдите';
+                        successDiv.style.display = 'block';
+
+                        setTimeout(() => {
+                            window.location.href = '/';
+                        }, 1500);
+
+                    } else {
+                        errorDiv.textContent = result.error || '❌ Ошибка регистрации';
+                        errorDiv.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                    errorDiv.textContent = '❌ Ошибка соединения с сервером';
+                    errorDiv.style.display = 'block';
+                }
+            });
+
+            document.getElementById('closeAuthModal').addEventListener('click', closeAuthModal);
+            authModal.addEventListener('click', (e) => {
+                if (e.target === authModal) closeAuthModal();
+            });
+        }
+
+        function closeAuthModal() {
+            if (authModal) {
+                authModal.remove();
+                authModal = null;
+            }
+        }
+
+        {{BTN_OR_AVATAR}}
+
+        // ========== ЗАГРУЗКА ОБЪЯВЛЕНИЙ ИЗ JSON ==========
+
+        // Категории для фильтрации
+        const targetMap = {
+            'sale': 'buyGrid',
+            'town': 'suburbanGrid',
+            'rent': 'rentGrid'
+        };
+
+        // Типы недвижимости на русском
+        const typeMap = {
+            'apartment': 'Квартира',
+            'house': 'Дом'
+        };
+
+        function createCard(announcement) {
+            const div = document.createElement('div');
+            div.className = 'portfolio-item';
+            div.setAttribute('data-id', announcement.id || '');
+            div.setAttribute('data-price', announcement.cost + ' ₽');
+            div.setAttribute('data-desc', `${typeMap[announcement.an_type] || announcement.an_type} · ${announcement.square} м² · ${announcement.floor ? announcement.floor + ' этаж' : 'не указан'}`);
+            div.setAttribute('data-address', announcement.address);
+            div.innerHTML = `
+                <img src="${announcement.img || '/static/avatars/base_avatar.png'}" alt="квартира" style="height:180px; width:100%; object-fit:cover;">
+                <div class="portfolio-info">
+                    <h5>${announcement.cost.toLocaleString()} ₽</h5>
+                    <p>${typeMap[announcement.an_type] || announcement.an_type}<br>
+                       ${announcement.square} м² • ${announcement.floor ? announcement.floor + ' этаж' : 'этаж не указан'}<br>
+                       ${announcement.address}
+                    </p>
+                </div>
+            `;
+            return div;
+        }
+
+        async function loadAnnouncements() {
+            try {
+                const response = await fetch('/api/anns');
+                const data = await response.json();
+
+                if (data.success && data.announcements) {
+                    // Очищаем все сетки
+                    document.getElementById('buyGrid').innerHTML = '';
+                    document.getElementById('rentGrid').innerHTML = '';
+                    document.getElementById('suburbanGrid').innerHTML = '';
+
+                    // Распределяем объявления по категориям
+                    data.announcements.forEach(ann => {
+                        const target = ann.target || 'sale';
+                        const gridId = targetMap[target];
+                        if (gridId) {
+                            const grid = document.getElementById(gridId);
+                            if (grid) {
+                                grid.appendChild(createCard(ann));
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+            }
+        }
+
+        // ========== МОДАЛЬНОЕ ОКНО КВАРТИР ==========
+        const modal = document.getElementById('apartmentModal');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalAddressText = document.getElementById('modalAddressText');
+        const modalRooms = document.getElementById('modalRooms');
+        const modalArea = document.getElementById('modalArea');
+        const modalFloor = document.getElementById('modalFloor');
+        const telegramLink = document.getElementById('telegramLink');
+        const whatsappLink = document.getElementById('whatsappLink');
+        const callLink = document.getElementById('callLink');
+        const emailLink = document.getElementById('emailLink');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        function parseDesc(desc) {
+            const parts = desc.split('·').map(s => s.trim());
+            return {
+                rooms: parts[0] || '—',
+                area: parts[1] || '—',
+                floor: parts[2] || '—'
+            };
+        }
+
+        function openApartmentModal(card) {
+            const price = card.dataset.price;
+            const desc = card.dataset.desc;
+            const address = card.dataset.address;
+            const { rooms, area, floor } = parseDesc(desc);
+
+            modalPrice.textContent = price;
+            modalAddressText.textContent = address;
+            modalRooms.textContent = rooms;
+            modalArea.textContent = area;
+            modalFloor.textContent = floor;
+
+            const message = encodeURIComponent(`Здравствуйте! Интересует квартира: ${address}, ${price}`);
+            telegramLink.href = `https://t.me/TegaSalesBot?text=${message}`;
+            whatsappLink.href = `https://wa.me/74951234567?text=${message}`;
+            callLink.href = `tel:+74951234567`;
+            emailLink.href = `mailto:sales@tega.ru?subject=Запрос по квартире&body=${message}`;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeApartmentModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.addEventListener('click', (e) => {
+            const card = e.target.closest('.portfolio-item');
+            if (card) openApartmentModal(card);
+        });
+
+        closeModalBtn.addEventListener('click', closeApartmentModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeApartmentModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('active')) closeApartmentModal(); });
+
+        // Плавный скролл
+        document.querySelectorAll('.navbar a').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.querySelector(link.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // ========== ИНИЦИАЛИЗАЦИЯ ==========
+        updateAuthUI();
+        loadAnnouncements();
+    })();
+</script>
+</body>
+</html>

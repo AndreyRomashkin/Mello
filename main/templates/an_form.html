@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Загрузка фото</title>
+</head>
+<body>
+    <h2>Загрузить фото для объявления</h2>
+
+    <form action="/api/ann/upload_photo" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+
+        <label>ID объявления:</label>
+        <input type="text" name="id" required>
+        <br><br>
+
+        <label>Выберите фото:</label>
+        <input type="file" name="photo" accept="image/*" required>
+        <br><br>
+
+        <button type="submit">Загрузить</button>
+    </form>
+</body>
+</html>

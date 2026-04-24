@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создание объявления</title>
+</head>
+<body>
+    <h2>Создать объявление</h2>
+
+    <form action="/api/ann/create" method="POST">
+        <input type="hidden" name="csrf_token" value="{{CSRF_TOKEN}}">
+
+        <label>Цена (₽):</label>
+        <input type="number" name="cost" required>
+        <br><br>
+
+        <label>Площадь (м²):</label>
+        <input type="number" step="0.1" name="square" required>
+        <br><br>
+
+        <label>Адрес:</label>
+        <input type="text" name="address" required>
+        <br><br>
+
+        <label>Тип объявления:</label>
+        <select name="target" required>
+            <option value="sale">Продажа</option>
+            <option value="town">За городом</option>
+            <option value="rent">Аренда</option>
+        </select>
+        <br><br>
+
+        <label>Тип недвижимости:</label>
+        <select name="an_type" required>
+            <option value="apartment">Квартира</option>
+            <option value="house">Дом</option>
+        </select>
+        <br><br>
+
+        <label>Этаж:</label>
+        <input type="number" name="floor">
+        <br><br>
+
+        <button type="submit">Создать объявление</button>
+    </form>
+
+</body>
+</html>

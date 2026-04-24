@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<span>NDJJJAN</span>
+{{MODELS}}
+</body>
+async function deleteRow(id, model) {
+    const response = await fetch('/api/admin/delete', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({model: model, id: id})
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+        location.reload(); // или удалить строку из DOM
+    }
+}
+</html>
